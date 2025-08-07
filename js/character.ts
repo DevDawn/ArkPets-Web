@@ -13,8 +13,8 @@ const MIN_VELOCITY = 5; // threshold for stopping
 const BOUNCE_DAMPING = 0.7; // energy loss on bounce
 
 // Canvas size in pixels (pixels in screen)
-const CANVAS_WIDTH = 150;
-const CANVAS_HEIGHT = 150;
+const CANVAS_WIDTH = 300;
+const CANVAS_HEIGHT = 250;
 
 const ANIMATION_NAMES = ["Relax", "Interact", "Move", "Sit" , "Sleep"];
 const ANIMATION_MARKOV = [
@@ -94,10 +94,14 @@ export class Character {
 
     // Supersampling is necessary for high-res display
     private pixelRatio!: number;
+    
+    // Character scale factor
+    private scale: number = 1;
 
-    constructor(canvasId: string, onContextMenu: (e: MouseEvent | TouchEvent) => void, initialCharacter: CharacterModel, allowInteract: boolean = true) {
+    constructor(canvasId: string, onContextMenu: (e: MouseEvent | TouchEvent) => void, initialCharacter: CharacterModel, allowInteract: boolean = true, scale: number = 1) {
         this.allowInteract = allowInteract;
         this.model = initialCharacter;
+        this.scale = scale;
         this.mvp = new webgl.Matrix4();
         this.pixelRatio = window.devicePixelRatio ?? 2;
         
@@ -299,7 +303,7 @@ export class Character {
 
     private load(): void {
         if (this.assetManager.isLoadingComplete()) {
-            this.character = this.loadCharacter(this.model, 0.3 * 0.75 * this.pixelRatio);
+            this.character = this.loadCharacter(this.model, 0.3 * 0.75 * this.pixelRatio * this.scale);
 
             if (!this.getAnimationNames().includes(this.currentAction.animation)) {
                 // If swithing from character to vehicle, make sure it's not in `Sleep` or `Sit`
@@ -362,13 +366,15 @@ export class Character {
         }
         animationState.addListener(new AnimationStateAdapter());
 
-        // Set canvas display size
-        this.canvas.style.width = CANVAS_WIDTH + "px";
-        this.canvas.style.height = CANVAS_HEIGHT + "px";
+        // Set canvas display size (scaled)
+        const scaledWidth = CANVAS_WIDTH * this.scale;
+        const scaledHeight = CANVAS_HEIGHT * this.scale;
+        this.canvas.style.width = scaledWidth + "px";
+        this.canvas.style.height = scaledHeight + "px";
 
         // Set canvas internal resolution
-        this.canvas.width = CANVAS_WIDTH * this.pixelRatio;
-        this.canvas.height = CANVAS_HEIGHT * this.pixelRatio;
+        this.canvas.width = scaledWidth * this.pixelRatio;
+        this.canvas.height = scaledHeight * this.pixelRatio;
         
         // Update the projection matrix to match the new resolution
         this.mvp.ortho2d(0, 0, this.canvas.width, this.canvas.height);
@@ -733,5 +739,41 @@ export class Character {
 
     public setAllowInteract(allowInteract: boolean): void {
         this.allowInteract = allowInteract;
+    }
+
+    public getScale(): number {
+        return this.scale;
+    }
+
+    public setScale(scale: number): void {
+        this.scale = scale;
+        // 直接调整画布大小，不重新加载角色
+        if (this.character) {
+            this.updateCanvasSize();
+        }
+    }
+
+    private updateCanvasSize(): void {
+        // Set canvas display size (scaled)
+        const scaledWidth = CANVAS_WIDTH * this.scale;
+        const scaledHeight = CANVAS_HEIGHT * this.scale;
+        this.canvas.style.width = scaledWidth + "px";
+        this.canvas.style.height = scaledHeight + "px";
+
+        // Set canvas internal resolution
+        this.canvas.width = scaledWidth * this.pixelRatio;
+        this.canvas.height = scaledHeight * this.pixelRatio;
+        
+        // Update the projection matrix to match the new resolution
+        this.mvp.ortho2d(0, 0, this.canvas.width, this.canvas.height);
+        this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+
+        // Update skeleton position to match the new resolution
+        this.character.skeleton.x = this.canvas.width / 2;
+        this.character.skeleton.y = 0;
+
+        // Update framebuffer texture size
+        this.gl.bindTexture(this.gl.TEXTURE_2D, this.framebufferTexture);
+        this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.canvas.width, this.canvas.height, 0, this.gl.RGBA, this.gl.UNSIGNED_BYTE, null);
     }
 }
