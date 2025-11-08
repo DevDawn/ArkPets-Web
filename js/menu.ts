@@ -79,10 +79,6 @@ export function showContextMenu(e: MouseEvent | TouchEvent, c: Character, callba
 
     const menu = document.createElement('div');
     menu.id = 'arkpets-menu';
-    
-    const applyMenuItemStyles = (element: HTMLElement) => {
-        element.classList.add('arkpets-menu-item');
-    };
 
     // Add Characters submenu if there are characters
     const models = callbacks.getCharacterModels?.();
@@ -108,7 +104,6 @@ export function showContextMenu(e: MouseEvent | TouchEvent, c: Character, callba
             }
         };
         
-        applyMenuItemStyles(charactersMenu);
         menu.appendChild(charactersMenu);
     }
 
@@ -134,7 +129,6 @@ export function showContextMenu(e: MouseEvent | TouchEvent, c: Character, callba
         }
     };
     
-    applyMenuItemStyles(actionsMenu);
     menu.appendChild(actionsMenu);
 
     // Add Hide menu item
@@ -150,20 +144,8 @@ export function showContextMenu(e: MouseEvent | TouchEvent, c: Character, callba
         });
         callback(c);
     };
-    applyMenuItemStyles(hideMenu);
-    
-    // Add About menu item
-    const aboutMenu = document.createElement('div');
-    aboutMenu.className = 'arkpets-menu-item';
-    aboutMenu.innerHTML = 'About';
-    aboutMenu.onclick = () => {
-        removeMenu();
-        window.open('https://github.com/fuyufjh/ArkPets-Web/', '_blank');
-    };
-    applyMenuItemStyles(aboutMenu);
     
     menu.appendChild(hideMenu);
-    menu.appendChild(aboutMenu);
     
     // Position the main menu at click/touch position
     const pageX = 'touches' in e ? e.touches[0].pageX : (e as MouseEvent).pageX;

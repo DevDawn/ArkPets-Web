@@ -13,8 +13,8 @@ const MIN_VELOCITY = 5; // threshold for stopping
 const BOUNCE_DAMPING = 0.7; // energy loss on bounce
 
 // Canvas size in pixels (pixels in screen)
-const CANVAS_WIDTH = 300;
-const CANVAS_HEIGHT = 250;
+const CANVAS_WIDTH = 150;
+const CANVAS_HEIGHT = 125;
 
 const ANIMATION_NAMES = ["Relax", "Interact", "Move", "Sit" , "Sleep"];
 const ANIMATION_MARKOV = [
